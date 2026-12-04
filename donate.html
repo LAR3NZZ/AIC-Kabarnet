@@ -38,7 +38,7 @@
 
       <section class="section-padding">
         <div class="container donation-layout">
-          <div class="giving-panel">
+          <form class="giving-panel" id="donation-form">
             <p class="panel-label">Make a Donation</p>
             <h2>Choose an amount</h2>
             <div class="amount-grid">
@@ -54,28 +54,48 @@
               <input id="custom-amount" type="text" value="KSh 5,000" />
             </label>
             <div class="donation-type">
-              <label><input type="radio" name="giving" checked /> One-time</label>
-              <label><input type="radio" name="giving" /> Monthly</label>
+              <label><input type="radio" name="giving" value="One-time" checked /> One-time</label>
+              <label><input type="radio" name="giving" value="Monthly" /> Monthly</label>
             </div>
-            <button type="button" class="button button-primary full-width">Continue to Pay</button>
-          </div>
+
+            <label class="custom-amount" for="purpose">
+              <span>What is your gift for?</span>
+              <select id="purpose" name="purpose" required>
+                <option>Tithes &amp; Offerings</option>
+                <option>Building Fund</option>
+                <option>Community Outreach</option>
+              </select>
+            </label>
+            <label class="custom-amount" for="donor-name">
+              <span>Full name</span>
+              <input id="donor-name" name="name" type="text" placeholder="Your name" required />
+            </label>
+            <label class="custom-amount" for="donor-phone">
+              <span>Phone number</span>
+              <input id="donor-phone" name="phone" type="tel" placeholder="07XX XXX XXX" required />
+            </label>
+            <label class="custom-amount" for="donor-email">
+              <span>Email (optional)</span>
+              <input id="donor-email" name="email" type="email" placeholder="Your email" />
+            </label>
+
+            <button type="submit" class="button button-primary full-width">Send Giving Details</button>
+            <p id="donation-status"></p>
+          </form>
 
           <aside class="give-options">
             <div class="info-card donation-info">
-              <div class="icon">💳</div>
               <h3>Online Giving</h3>
               <p>Give securely using our online donation form and card payment gateway.</p>
             </div>
 
             <div class="info-card donation-info">
-              <div class="icon">📱</div>
               <h3>M-Pesa</h3>
               <p>Paybill: 123456</p>
               <p>Account: AIC CHURCH</p>
             </div>
 
             <div class="info-card donation-info">
-              <div class="icon">🏦</div>
               <h3>Bank Transfer</h3>
               <p>Bank: KCB</p>
               <p>Account: 0123456789</p>
@@ -93,7 +113,7 @@
 
           <div class="three-column">
             <article class="info-card">
-              <h3>Tithes & Offerings</h3>
+              <h3>Tithes &amp; Offerings</h3>
               <p>Support the ministries and operations of the church.</p>
             </article>
             <article class="info-card">
@@ -125,5 +145,52 @@
     </footer>
 
     <script src="script.js"></script>
+    <script type="module">
+      import { supabase } from './supabase.js'
+
+      const form = document.getElementById('donation-form')
+      const status = document.getElementById('donation-status')
+      const amountInput = document.getElementById('custom-amount')
+      const amountButtons = document.querySelectorAll('.amount-btn')
+
+      amountButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          amountButtons.forEach((b) => b.classList.remove('active'))
+          btn.classList.add('active')
+          amountInput.value = btn.textContent.trim()
+        })
+      })
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault()
+
+        const amount = parseInt(amountInput.value.replace(/\D/g, ''), 10)
+        if (!amount || amount < 1) {
+          status.textContent = 'Please enter a valid amount.'
+          return
+        }
+
+        status.textContent = 'Sending...'
+
+        const { error } = await supabase.from('donations').insert({
+          name: form.elements['name'].value,
+          phone: form.elements['phone'].value,
+          email: form.elements['email'].value || null,
+          amount: amount,
+          frequency: form.elements['giving'].value,
+          purpose: form.elements['purpose'].value
+        })
+
+        if (error) {
+          status.textContent = 'Something went wrong. Please try again.'
+          console.error(error)
+        } else {
+          status.textContent =
+            'Thank you. Your details are saved. Please complete your gift using the M-Pesa or bank details on this page.'
+          form.reset()
+          amountInput.value = 'KSh 5,000'
+        }
+      })
+    </script>
   </body>
 </html>

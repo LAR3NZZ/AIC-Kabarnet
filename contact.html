@@ -45,20 +45,21 @@
             <p><strong>Location:</strong> Nairobi, Kenya</p>
           </div>
 
-          <form class="contact-form">
+          <form class="contact-form" id="contact-form">
             <label>
               Full Name
-              <input type="text" placeholder="Your name" />
+              <input type="text" name="name" placeholder="Your name" required />
             </label>
             <label>
               Email Address
-              <input type="email" placeholder="Your email" />
+              <input type="email" name="email" placeholder="Your email" required />
             </label>
             <label>
               Message
-              <textarea rows="5" placeholder="How can we help?"></textarea>
+              <textarea name="message" rows="5" placeholder="How can we help?" required></textarea>
             </label>
             <button type="submit" class="button button-primary">Send Message</button>
+            <p id="form-status"></p>
           </form>
         </div>
       </section>
@@ -80,5 +81,31 @@
     </footer>
 
     <script src="script.js"></script>
+    <script type="module">
+      import { supabase } from './supabase.js'
+
+      const form = document.getElementById('contact-form')
+      const status = document.getElementById('form-status')
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault()
+        status.textContent = 'Sending...'
+
+        const data = new FormData(form)
+        const { error } = await supabase.from('messages').insert({
+          name: data.get('name'),
+          email: data.get('email'),
+          message: data.get('message')
+        })
+
+        if (error) {
+          status.textContent = 'Something went wrong. Please try again.'
+          console.error(error)
+        } else {
+          status.textContent = 'Thank you. Your message has been sent.'
+          form.reset()
+        }
+      })
+    </script>
   </body>
 </html>

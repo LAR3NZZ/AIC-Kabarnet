@@ -12,12 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  const contactForm = document.querySelector('.contact-form');
-  if (contactForm) {
-    contactForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      alert('Thank you. Your message has been received.');
-      contactForm.reset();
-    });
-  }
+  
+  
 });
