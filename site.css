@@ -401,6 +401,14 @@ textarea {
   gap: 20px;
 }
 
+.site-footer p {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.site-footer a {
+  color: var(--gold-soft);
+}
+
 .page-hero {
   background: linear-gradient(135deg, rgba(9, 36, 16, 0.9), rgba(29, 92, 56, 0.8));
   color: var(--white);

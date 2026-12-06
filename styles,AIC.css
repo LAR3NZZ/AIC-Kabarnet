@@ -560,6 +560,14 @@ input {
   gap: 20px;
 }
 
+.site-footer p {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.site-footer a {
+  color: var(--gold-soft);
+}
+
 @media (max-width: 900px) {
   .hero-content,
   .impact-wrap,
